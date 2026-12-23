@@ -45,7 +45,12 @@ Root Two — это образовательная веб-платформа д�
   
 **Главная страница:**
 ![Главная страница](app/static/main-page.webp.webp)
-
+![Страница авторизации](app/static/main-page.webp.webp)
+![Личный кабинет](app/static/main-page.webp.webp)
+![Страница лекций](app/static/main-page.webp.webp)
+![Страница теста](app/static/main-page.webp.webp)
+![Страница результатов](app/static/main-page.webp.webp)
+![Страница создания теста](app/static/main-page.webp.webp)
 
 ## 5. База данных
 
