@@ -1,0 +1,91 @@
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(120) UNIQUE NOT NULL,
+    username VARCHAR(80) NOT NULL,
+    password_hash VARCHAR(256) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'student',
+    grade INTEGER
+);
+
+CREATE TABLE tests (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    grade INTEGER,
+    time_limit INTEGER DEFAULT 30,
+    max_attempts INTEGER DEFAULT 1,
+    author_id INTEGER REFERENCES users(id),
+    edit_password VARCHAR(100)
+);
+
+CREATE TABLE questions (
+    id SERIAL PRIMARY KEY,
+    test_id INTEGER NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    points INTEGER DEFAULT 1,
+    solution TEXT
+);
+
+CREATE TABLE answers (
+    id SERIAL PRIMARY KEY,
+    question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+    text VARCHAR(500) NOT NULL,
+    is_correct BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE results (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    test_id INTEGER NOT NULL REFERENCES tests(id),
+    score INTEGER DEFAULT 0,
+    max_score INTEGER DEFAULT 0,
+    answers_json JSON,
+    finished_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE theory (
+    id SERIAL PRIMARY KEY,
+    grade INTEGER,
+    title VARCHAR(200) NOT NULL,
+    text TEXT,
+    author_id INTEGER REFERENCES users(id)
+);
+
+CREATE TABLE theory_pages (
+    id SERIAL PRIMARY KEY,
+    theory_id INTEGER NOT NULL REFERENCES theory(id) ON DELETE CASCADE,
+    order_num INTEGER DEFAULT 1,
+    title VARCHAR(200),
+    text TEXT
+);
+
+CREATE TABLE homework (
+    id SERIAL PRIMARY KEY,
+    grade INTEGER,
+    title VARCHAR(200) NOT NULL,
+    topic VARCHAR(200),
+    task_text TEXT,
+    file_stored VARCHAR(200),
+    file_name VARCHAR(200),
+    author_id INTEGER REFERENCES users(id)
+);
+
+CREATE TABLE homework_answers (
+    id SERIAL PRIMARY KEY,
+    homework_id INTEGER NOT NULL REFERENCES homework(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    answer_text TEXT,
+    file_stored VARCHAR(200),
+    file_name VARCHAR(200),
+    mark INTEGER,
+    comment TEXT
+);
+
+CREATE INDEX idx_tests_author ON tests(author_id);
+CREATE INDEX idx_questions_test ON questions(test_id);
+CREATE INDEX idx_answers_question ON answers(question_id);
+CREATE INDEX idx_results_user ON results(user_id);
+CREATE INDEX idx_results_test ON results(test_id);
+CREATE INDEX idx_theory_grade ON theory(grade);
+CREATE INDEX idx_homework_grade ON homework(grade);
