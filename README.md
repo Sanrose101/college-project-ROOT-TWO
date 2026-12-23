@@ -43,14 +43,29 @@ Root Two — это образовательная веб-платформа д�
 - Страница результатов
 - Страница создания теста
   
-**Главная страница:**
-![Главная страница](app/static/main-page.webp.webp)
-![Страница авторизации](app/static/main-page.webp.webp)
-![Личный кабинет](app/static/main-page.webp.webp)
-![Страница лекций](app/static/main-page.webp.webp)
-![Страница теста](app/static/main-page.webp.webp)
-![Страница результатов](app/static/main-page.webp.webp)
-![Страница создания теста](app/static/main-page.webp.webp)
+### Главная страница
+![Главная страница](app/docs/main-page.webp)
+
+### Страница авторизации
+![Страница авторизации](app/docs/login.webp)
+
+### Личный кабинет
+![Личный кабинет](app/docs/profile.webp)
+
+### Страница лекций
+![Страница лекций](app/docs/lectures.webp)
+
+### Страница тестов
+![Страница теста](app/docs/tests.webp)
+
+### Страница результатов 1
+![Страница результатов 1](app/docs/results1.webp)
+
+### Страница результатов 2
+![Страница результатов 2](app/docs/results2.webp)
+
+### Страница создания теста
+![Страница создания теста](app/docs/create-test.webp)
 
 ## 5. База данных
 
