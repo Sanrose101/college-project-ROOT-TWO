@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Теория — Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.home') }}" class="back-link">← Кабинет</a>
+    <h1 class="page-title">Теория</h1>
+    {% if current_user.role == 'student' and current_user.grade %}
+    <div class="page-subtitle">{{ current_user.grade }} класс — лекции и тесты</div>
+    {% endif %}
+  </div>
+  {% if current_user.role == 'teacher' %}
+    <a href="{{ url_for('learn.theory_new') }}" class="btn-primary">+ Создать тему</a>
+  {% endif %}
+</div>
+
+{% if current_user.role == 'teacher' %}
+<div class="grade-tabs" style="margin-bottom: 1.5rem;">
+  <a href="{{ url_for('learn.theory_list') }}" class="{% if not grade %}is-on{% endif %}">Все классы</a>
+  {% for g in grades %}
+  <a href="{{ url_for('learn.theory_list', grade=g) }}" class="{% if grade == g %}is-on{% endif %}">{{ g }} класс</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if topics %}
+<div class="tests-grid">
+  {% for topic in topics %}
+  <a class="test-card hub-card" href="{{ url_for('learn.theory_open', topic_id=topic.id) }}">
+    <div class="test-card-header">
+      <span class="test-subject">{{ topic.grade }} класс</span>
+      <span class="test-status-badge active">Лекция</span>
+    </div>
+    <h3 class="test-card-title">{{ topic.title }}</h3>
+    <div class="test-card-meta">
+      <span>📖 {{ topic.pages|length }} страниц</span>
+      {% if topic.questions %}
+      <span>❓ {{ topic.questions|length }} вопросов</span>
+      {% endif %}
+    </div>
+    <p class="test-card-desc">Изучи лекцию, выполни задание и пройди тест «Проверь себя»</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📚</div>
+  <div class="empty-title">Лекций пока нет</div>
+  {% if current_user.role == 'teacher' %}
+  <div class="empty-desc">Создайте первую лекцию для учеников</div>
+  <a href="{{ url_for('learn.theory_new') }}" class="btn-primary" style="margin-top: 1rem;">+ Создать тему</a>
+  {% else %}
+  <div class="empty-desc">Учитель скоро добавит материалы для вашего класса</div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

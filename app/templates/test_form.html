@@ -1,0 +1,224 @@
+﻿{% extends "base.html" %}
+{% block title %}{% if test %}Редактировать тест{% else %}Новый тест{% endif %} &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.tests_page') }}" class="back-link">&#8592; Назад</a>
+    <h1 class="page-title">{% if test %}Редактировать тест{% else %}Создать тест{% endif %}</h1>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="post" action="{% if test %}{{ url_for('dashboard.test_edit_post', test_id=test.id) }}{% else %}{{ url_for('dashboard.test_new_post') }}{% endif %}">
+
+    <div class="form-row">
+      <div class="form-group" style="flex:2">
+        <label class="form-label">Название теста *</label>
+        <input class="form-input" type="text" name="title" value="{{ test.title if test else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Класс *</label>
+        <select class="form-input" name="grade" required>
+          <option value="">выберите</option>
+          {% for g in [5, 6, 7, 8, 9] %}
+          <option value="{{ g }}" {% if test and test.grade == g %}selected{% endif %}>{{ g }} класс</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Предмет</label>
+        <input class="form-input" type="text" name="subject" value="{{ test.subject if test else 'Математика' }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Описание</label>
+      <textarea class="form-input" name="description" rows="2">{{ test.description if test else '' }}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Лимит времени (мин.)</label>
+        <input class="form-input" type="number" name="time_limit" value="{{ test.time_limit if test else '' }}" min="1" placeholder="Без лимита" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Макс. попыток</label>
+        <input class="form-input" type="number" name="max_attempts" value="{{ test.max_attempts if test else '' }}" min="1" placeholder="Неограничено" />
+        <div class="form-hint">Сколько раз ученик может пройти тест</div>
+      </div>
+    </div>
+
+    <div class="form-divider"></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Пароль редактирования</label>
+        {% if test and test.edit_password %}
+        <div class="password-set-badge">&#128274; Пароль установлен</div>
+        {% endif %}
+        <input class="form-input" type="text" name="edit_password"
+               value="{{ test.edit_password if test and test.edit_password else '' }}"
+               placeholder="Без пароля — любой учитель может редактировать" />
+        <div class="form-hint">Оставьте пустым чтобы убрать пароль</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль для просмотра решений</label>
+        {% if test and test.solution_password %}
+        <div class="password-set-badge">&#128274; Пароль установлен</div>
+        {% endif %}
+        <input class="form-input" type="text" name="solution_password"
+               value="{{ test.solution_password if test and test.solution_password else '' }}"
+               placeholder="Без пароля — решения недоступны" />
+        <div class="form-hint">Оставьте пустым чтобы убрать пароль</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" type="submit">
+      {% if test %}Сохранить изменения{% else %}Создать тест{% endif %}
+    </button>
+  </form>
+</div>
+
+{% if test %}
+<div class="section-title">Вопросы ({{ test.questions | length }})</div>
+
+{% if test.questions %}
+<div class="questions-list">
+  {% for q in test.questions %}
+  <div class="question-item">
+    <div class="question-header">
+      <span class="question-num">{{ loop.index }}</span>
+      <span class="question-text">{{ q.text }}</span>
+      <span class="question-points">{{ q.points }} б.</span>
+      <a href="{{ url_for('dashboard.question_edit', q_id=q.id) }}" class="btn-secondary btn-sm">&#9998; Изменить</a>
+      <form method="post" action="{{ url_for('dashboard.question_delete', q_id=q.id) }}" style="display:inline"
+            onsubmit="return confirm('Удалить вопрос?')">
+        <button type="submit" class="btn-danger btn-sm">&#10005;</button>
+      </form>
+    </div>
+    <div class="answers-list">
+      {% for a in q.answers %}
+      <div class="answer-item {% if a.is_correct %}answer-correct{% endif %}">
+        {% if a.is_correct %}&#10003;{% else %}&bull;{% endif %} {{ a.text }}
+      </div>
+      {% endfor %}
+    </div>
+    {% if q.solution %}
+    <div class="solution-preview">
+      <span class="solution-label">Решение:</span> {{ q.solution }}
+    </div>
+    {% endif %}
+    {% if q.solution_image %}
+    <div class="solution-preview" style="margin-top:0.4rem">
+      <span class="solution-label">Изображение:</span>
+      <img src="{{ url_for('static', filename='uploads/' + q.solution_image) }}"
+           alt="Изображение к решению" class="solution-img-thumb" />
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="form-card" style="margin-top:1.5rem">
+  <div class="section-title" style="margin-bottom:1rem">Добавить вопрос</div>
+  <form method="post" action="{{ url_for('dashboard.question_add', test_id=test.id) }}" enctype="multipart/form-data">
+    <div class="form-row">
+      <div class="form-group" style="flex:3">
+        <label class="form-label">Текст вопроса *</label>
+        <input class="form-input" type="text" name="q_text" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Баллы</label>
+        <input class="form-input" type="number" name="q_points" value="1" min="1" max="10" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Изображение к вопросу (необязательно)</label>
+      <div class="file-upload-area" id="qImgArea">
+        <input type="file" name="q_question_image" id="q_question_image"
+               accept=".jpg,.jpeg,.png,.gif,.webp,.svg" class="file-input" />
+        <label for="q_question_image" class="file-upload-label">
+          <span class="file-upload-icon">&#128444;</span>
+          <span class="file-upload-text">Прикрепить изображение к вопросу</span>
+          <span class="file-upload-hint">JPG, PNG, GIF, SVG — до 5 МБ</span>
+        </label>
+        <div class="file-preview" id="qImgPreview" style="display:none">
+          <img id="qImgPreviewImg" src="" alt="Предпросмотр" />
+          <button type="button" class="file-remove" id="qImgRemove">&#10005; Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Решение / объяснение</label>
+      <textarea class="form-input" name="q_solution" rows="2" placeholder="Подробное объяснение правильного ответа (необязательно)"></textarea>
+      <div class="form-hint">Ученик увидит это только после ввода пароля решений</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Изображение к решению (необязательно)</label>
+      <div class="file-upload-area" id="fileUploadArea">
+        <input type="file" name="q_solution_image" id="q_solution_image"
+               accept=".jpg,.jpeg,.png,.gif,.webp,.svg" class="file-input" />
+        <label for="q_solution_image" class="file-upload-label">
+          <span class="file-upload-icon">&#128247;</span>
+          <span class="file-upload-text">Нажмите чтобы выбрать файл</span>
+          <span class="file-upload-hint">JPG, PNG, GIF, SVG — до 5 МБ</span>
+        </label>
+        <div class="file-preview" id="filePreview" style="display:none">
+          <img id="previewImg" src="" alt="Предпросмотр" />
+          <button type="button" class="file-remove" id="fileRemove">&#10005; Удалить</button>
+        </div>
+      </div>
+      <div class="form-hint">График, схема или иллюстрация к решению</div>
+    </div>
+
+    <div class="answers-editor">
+      {% for i in range(1, 5) %}
+      <div class="answer-editor-row">
+        <input type="radio" name="a_correct" value="{{ i }}" id="ac{{ i }}" {% if i == 1 %}checked{% endif %} />
+        <label for="ac{{ i }}" class="answer-radio-label" title="Правильный ответ"></label>
+        <input class="form-input" type="text" name="a_text_{{ i }}" placeholder="Вариант {{ i }}" />
+      </div>
+      {% endfor %}
+      <div class="form-hint">Отметьте кружок рядом с правильным ответом</div>
+    </div>
+
+    <button class="btn-primary" type="submit">Добавить вопрос</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function initFileUpload(inputId, previewId, previewImgId, removeBtnId) {
+  var input = document.getElementById(inputId);
+  var preview = document.getElementById(previewId);
+  var previewImg = document.getElementById(previewImgId);
+  var removeBtn = document.getElementById(removeBtnId);
+  if (!input) return;
+  var uploadLabel = input.parentElement.querySelector('.file-upload-label');
+  input.addEventListener('change', function() {
+    var file = this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      previewImg.src = e.target.result;
+      preview.style.display = 'flex';
+      uploadLabel.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+  removeBtn.addEventListener('click', function() {
+    input.value = '';
+    preview.style.display = 'none';
+    uploadLabel.style.display = 'flex';
+  });
+}
+initFileUpload('q_question_image', 'qImgPreview', 'qImgPreviewImg', 'qImgRemove');
+initFileUpload('q_solution_image', 'filePreview', 'previewImg', 'fileRemove');
+</script>
+{% endblock %}

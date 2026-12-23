@@ -1,0 +1,23 @@
+﻿{% extends "base.html" %}
+{% block title %}Пароль редактирования &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-title">&#128274; Защищённый тест</h1>
+    <p style="color:var(--text2); margin-bottom:1.5rem; font-size:0.95rem;">
+      Тест <strong>«{{ test.title }}»</strong> защищён паролем редактирования.<br>
+      Введите пароль, чтобы получить доступ.
+    </p>
+    <form method="post" action="{{ url_for('dashboard.test_unlock_post', test_id=test.id) }}">
+      <div class="form-group">
+        <label class="form-label">Пароль редактирования</label>
+        <input class="form-input" type="password" name="edit_password" required autofocus />
+      </div>
+      <button class="btn-primary w-full" type="submit">Войти</button>
+    </form>
+    <div style="margin-top:1rem; text-align:center">
+      <a href="{{ url_for('dashboard.tests_page') }}" class="back-link">&#8592; Назад</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

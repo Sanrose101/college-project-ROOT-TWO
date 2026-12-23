@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} — Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('learn.theory_list') }}" class="back-link">← Все темы</a>
+  </div>
+  {% if current_user.role == 'teacher' %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('learn.theory_edit', topic_id=topic.id) }}" class="btn-secondary">Править</a>
+    <form method="post" action="{{ url_for('learn.theory_delete', topic_id=topic.id) }}" onsubmit="return confirm('Удалить тему?')">
+      <button class="btn-danger" type="submit">Удалить</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="lecture-container">
+  <div class="lecture-header">
+    <div class="lecture-meta">
+      <span class="lecture-grade-badge">{{ topic.grade }} класс</span>
+      <span class="lecture-type-badge">Лекция</span>
+    </div>
+    <h1 class="lecture-main-title">{{ topic.title }}</h1>
+  </div>
+  
+  <div class="lecture-content">
+    {% if part == 'check' %}
+      <div class="lecture-page-header">
+        <span class="lecture-page-num">Итоговый тест</span>
+        <h2 class="lecture-page-title">Проверь себя</h2>
+      </div>
+      
+      {% if attempt %}
+      <div class="answer-status graded" style="margin-bottom: 1.5rem;">
+        <span class="answer-status-icon">✅</span>
+        <div class="answer-status-text">
+          <h4>Последний результат: {{ attempt.score }} из {{ attempt.max_score }}</h4>
+          <p>Можете пройти тест ещё раз для закрепления</p>
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if topic.questions %}
+      <form method="post" action="{{ url_for('learn.theory_check', topic_id=topic.id) }}">
+        {% for q in topic.questions %}
+        <div class="question-card">
+          <div class="question-card-header">
+            <span class="question-num">{{ loop.index }}</span>
+            <div class="question-card-text">{{ q.text }}</div>
+          </div>
+          <div class="options-list">
+            {% for opt in q.options %}
+            <label class="option-label">
+              <input class="option-radio" type="radio" name="q_{{ q.id }}" value="{{ opt.id }}"
+                {% if chosen.get(q.id|string) == opt.id|string %}checked{% endif %} />
+              <span class="option-text">{{ opt.text }}</span>
+              {% if attempt and opt.is_correct %}<span class="review-tag correct-tag">верно</span>{% endif %}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+        
+        {% if current_user.role == 'student' %}
+        <div style="margin-top: 1.5rem;">
+          <button class="btn-primary btn-lg" type="submit">
+            {% if attempt %}Пройти ещё раз{% else %}Проверить ответы{% endif %}
+          </button>
+        </div>
+        {% endif %}
+      </form>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">❓</div>
+        <div class="empty-title">Вопросы скоро появятся</div>
+        <div class="empty-desc">Тест для самопроверки по этой теме ещё не добавлен.</div>
+      </div>
+      {% endif %}
+      
+    {% else %}
+      {% if current %}
+      <div class="lecture-page-header">
+        <span class="lecture-page-num">Страница {{ page_num }} из {{ pages|length }}</span>
+        <h2 class="lecture-page-title">{{ current.title }}</h2>
+      </div>
+      <div class="lecture-text">{{ current.text }}</div>
+      {% endif %}
+    {% endif %}
+  </div>
+  
+  {% if part == 'check' %}
+  <div class="lecture-pagination">
+    <a class="page-nav-btn" href="{{ url_for('learn.theory_open', topic_id=topic.id, part='page', page=pages|length) }}">
+      ← К лекции
+    </a>
+  </div>
+  
+  {% elif pages %}
+  <div class="lecture-pagination">
+    {% if page_num > 1 %}
+    <a class="page-nav-btn" href="{{ url_for('learn.theory_open', topic_id=topic.id, part='page', page=page_num-1) }}">
+      ← Назад
+    </a>
+    {% endif %}
+    
+    {% for p in pages %}
+    <a class="page-dot {% if page_num == p.order_num %}active{% endif %}"
+       href="{{ url_for('learn.theory_open', topic_id=topic.id, part='page', page=p.order_num) }}"
+       title="{{ p.title }}">
+      {{ p.order_num }}
+    </a>
+    {% endfor %}
+    
+    {% if page_num < pages|length %}
+    <a class="page-nav-btn primary" href="{{ url_for('learn.theory_open', topic_id=topic.id, part='page', page=page_num+1) }}">
+      Далее →
+    </a>
+    {% else %}
+    <a class="page-nav-btn primary" href="{{ url_for('learn.theory_open', topic_id=topic.id, part='check') }}">
+      Тест: Проверь себя →
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

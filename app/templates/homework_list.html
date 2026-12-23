@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Домашние задания — Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.home') }}" class="back-link">← Кабинет</a>
+    <h1 class="page-title">Домашние задания</h1>
+    {% if current_user.role == 'student' and current_user.grade %}
+    <div class="page-subtitle">{{ current_user.grade }} класс</div>
+    {% endif %}
+  </div>
+  {% if current_user.role == 'teacher' %}
+    <a href="{{ url_for('learn.homework_new') }}" class="btn-primary">+ Создать задание</a>
+  {% endif %}
+</div>
+
+{% if current_user.role == 'teacher' %}
+<div class="grade-tabs" style="margin-bottom: 1.5rem;">
+  <a href="{{ url_for('learn.homework_list') }}" class="{% if not grade %}is-on{% endif %}">Все классы</a>
+  {% for g in grades %}
+  <a href="{{ url_for('learn.homework_list', grade=g) }}" class="{% if grade == g %}is-on{% endif %}">{{ g }} класс</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if items %}
+<div class="tests-grid">
+  {% for item in items %}
+  <div class="test-card">
+    <div class="test-card-header">
+      <span class="test-subject">{{ item.grade }} класс</span>
+      {% if current_user.role == 'teacher' %}
+        {% if item.is_active %}
+          <span class="test-status-badge active">Активно</span>
+        {% else %}
+          <span class="test-status-badge inactive">Скрыто</span>
+        {% endif %}
+      {% else %}
+        {% set ans = my_answers.get(item.id) %}
+        {% if ans and ans.mark %}
+          <span class="test-status-badge done">Оценка: {{ ans.mark }}</span>
+        {% elif ans %}
+          <span class="test-status-badge active">На проверке</span>
+        {% else %}
+          <span class="test-status-badge inactive">Не сдано</span>
+        {% endif %}
+      {% endif %}
+    </div>
+    
+    {% if item.topic %}
+    <div class="hw-topic-badge" style="margin-bottom: 0.5rem;">Тема: {{ item.topic }}</div>
+    {% endif %}
+    
+    <h3 class="test-card-title">{{ item.title }}</h3>
+    
+    {% if item.file_stored %}
+    <div style="margin: 0.75rem 0;">
+      <span style="font-size: 0.85rem; color: var(--text2);">📄 Файл задания прикреплён</span>
+    </div>
+    {% endif %}
+    
+    <div class="test-card-footer">
+      <a href="{{ url_for('learn.homework_open', homework_id=item.id) }}" class="btn-primary">
+        {% if current_user.role == 'student' and not my_answers.get(item.id) %}
+        Открыть и сдать
+        {% else %}
+        Открыть
+        {% endif %}
+      </a>
+      {% if current_user.role == 'teacher' %}
+      <form method="post" action="{{ url_for('learn.homework_toggle', homework_id=item.id) }}">
+        <button class="btn-ghost" type="submit">{% if item.is_active %}Скрыть{% else %}Показать{% endif %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📝</div>
+  <div class="empty-title">Домашних заданий пока нет</div>
+  {% if current_user.role == 'teacher' %}
+  <div class="empty-desc">Создайте первое задание для учеников</div>
+  <a href="{{ url_for('learn.homework_new') }}" class="btn-primary" style="margin-top: 1rem;">+ Создать задание</a>
+  {% else %}
+  <div class="empty-desc">Учитель скоро добавит задания для вашего класса</div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

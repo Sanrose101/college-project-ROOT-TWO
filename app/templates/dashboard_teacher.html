@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Тесты &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.home') }}" class="back-link">&#8592; Кабинет</a>
+    <h1 class="page-title">Тесты</h1>
+  </div>
+  <a href="{{ url_for('dashboard.test_new') }}" class="btn-primary">+ Новый тест</a>
+</div>
+
+<div class="grade-tabs">
+  <a href="{{ url_for('dashboard.tests_page') }}" class="{% if not grade %}is-on{% endif %}">Все</a>
+  {% for g in grades %}
+  <a href="{{ url_for('dashboard.tests_page', grade=g) }}" class="{% if grade == g %}is-on{% endif %}">{{ g }} класс</a>
+  {% endfor %}
+</div>
+
+{% if tests %}
+<div class="tests-grid">
+  {% for test in tests %}
+  <div class="test-card">
+    <div class="test-card-header">
+      {% if test.grade %}<span class="test-subject">{{ test.grade }} класс</span>{% endif %}
+      <div style="display:flex; gap:0.4rem; align-items:center; margin-left:auto">
+        {% if test.edit_password %}<span class="lock-badge" title="Есть пароль на правку">&#128274;</span>{% endif %}
+        {% if test.is_active %}
+          <span class="test-status-badge active">Открыт</span>
+        {% else %}
+          <span class="test-status-badge inactive">Скрыт</span>
+        {% endif %}
+      </div>
+    </div>
+    <h3 class="test-card-title">{{ test.title }}</h3>
+    {% if test.description %}<p class="test-card-desc">{{ test.description }}</p>{% endif %}
+    <div class="test-card-meta">
+      <span>&#128221; {{ test.questions | length }} вопр.</span>
+      {% if test.time_limit %}<span>&#9201; {{ test.time_limit }} мин.</span>{% endif %}
+      {% if test.max_attempts %}<span>&#128257; макс. {{ test.max_attempts }}</span>{% endif %}
+      <span>&#128100; {{ test.results.count() }} попыток</span>
+    </div>
+    <div class="test-card-footer">
+      <a href="{{ url_for('dashboard.test_edit', test_id=test.id) }}" class="btn-secondary">Править</a>
+      <a href="{{ url_for('dashboard.test_results', test_id=test.id) }}" class="btn-secondary">Результаты</a>
+      <form method="post" action="{{ url_for('dashboard.test_toggle', test_id=test.id) }}" style="display:inline">
+        <button type="submit" class="btn-ghost">{% if test.is_active %}Скрыть{% else %}Показать{% endif %}</button>
+      </form>
+      <form method="post" action="{{ url_for('dashboard.test_delete', test_id=test.id) }}" style="display:inline"
+            onsubmit="return confirm('Удалить тест и все результаты?')">
+        <button type="submit" class="btn-danger">Удалить</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">&#128221;</div>
+  <div class="empty-title">Тестов нет</div>
+  <div class="empty-desc">Нажми «Новый тест» и добавь вопросы.</div>
+</div>
+{% endif %}
+{% endblock %}

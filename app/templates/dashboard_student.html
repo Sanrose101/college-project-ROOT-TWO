@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Тесты &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.home') }}" class="back-link">&#8592; Кабинет</a>
+    <h1 class="page-title">Тесты{% if current_user.grade %}, {{ current_user.grade }} класс{% endif %}</h1>
+  </div>
+</div>
+
+{% if tests %}
+<div class="tests-grid">
+  {% for test in tests %}
+  {% set attempt_count = attempts.get(test.id, 0) %}
+  {% set exhausted = test.max_attempts and attempt_count >= test.max_attempts %}
+  <div class="test-card {% if exhausted %}test-card--done{% endif %}">
+    <div class="test-card-header">
+      {% if test.grade %}<span class="test-subject">{{ test.grade }} класс</span>{% endif %}
+      {% if exhausted %}
+        <span class="test-status-badge done">Попытки кончились</span>
+      {% elif attempt_count > 0 %}
+        <span class="test-status-badge active">Сдан ({{ attempt_count }})</span>
+      {% else %}
+        <span class="test-status-badge active">Можно пройти</span>
+      {% endif %}
+    </div>
+    <h3 class="test-card-title">{{ test.title }}</h3>
+    {% if test.description %}
+      <p class="test-card-desc">{{ test.description }}</p>
+    {% endif %}
+    <div class="test-card-meta">
+      <span>&#128221; {{ test.questions | length }} вопр.</span>
+      {% if test.time_limit %}<span>&#9201; {{ test.time_limit }} мин.</span>{% endif %}
+      {% if test.max_attempts %}
+        <span>&#128257; {{ attempt_count }} / {{ test.max_attempts }}</span>
+      {% endif %}
+    </div>
+    <div class="test-card-footer">
+      {% if attempt_count > 0 %}
+        {% set last_result = last_results.get(test.id) %}
+        {% if last_result %}
+        <a href="{{ url_for('dashboard.result_view', result_id=last_result.id) }}" class="btn-secondary">
+          Последний результат
+        </a>
+        {% endif %}
+      {% endif %}
+      {% if not exhausted %}
+        <a href="{{ url_for('dashboard.test_take', test_id=test.id) }}" class="btn-primary">
+          {% if attempt_count > 0 %}Ещё раз{% else %}Начать{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">&#128221;</div>
+  <div class="empty-title">Тестов пока нет</div>
+  <div class="empty-desc">Для твоего класса ещё ничего не выложили.</div>
+</div>
+{% endif %}
+{% endblock %}

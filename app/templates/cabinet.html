@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Кабинет — Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-subtitle">Личный кабинет</div>
+    <h1 class="page-title">{{ current_user.full_name }}</h1>
+    <div class="page-subtitle">
+      {% if current_user.role == "teacher" %}Учитель, все классы 5–9{% else %}{{ current_user.grade }} класс, математика{% endif %}
+    </div>
+  </div>
+  {% if current_user.role == "teacher" %}
+    <span class="role-badge role-teacher">👨‍🏫 Учитель</span>
+  {% else %}
+    <span class="role-badge role-student">👨‍🎓 Ученик</span>
+  {% endif %}
+</div>
+<div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
+  <a class="stat-card" href="{{ url_for('learn.theory_list') }}">
+    <div class="stat-icon" style="font-size: 1.5rem; margin-bottom: 0.25rem;">📚</div>
+    <div class="stat-num">{{ topics|length }}</div>
+    <div class="stat-label">лекций</div>
+  </a>
+  <a class="stat-card" href="{{ url_for('learn.homework_list') }}">
+    <div class="stat-icon" style="font-size: 1.5rem; margin-bottom: 0.25rem;">📝</div>
+    <div class="stat-num">{% if current_user.role == 'student' %}{{ waiting|length }}{% else %}{{ homework|length }}{% endif %}</div>
+    <div class="stat-label">{% if current_user.role == 'student' %}не сдано{% else %}заданий{% endif %}</div>
+  </a>
+  <a class="stat-card" href="{{ url_for('dashboard.tests_page') }}">
+    <div class="stat-icon" style="font-size: 1.5rem; margin-bottom: 0.25rem;">✅</div>
+    <div class="stat-num">{{ tests|length }}</div>
+    <div class="stat-label">тестов</div>
+  </a>
+  {% if current_user.role == 'student' %}
+  <div class="stat-card">
+    <div class="stat-icon" style="font-size: 1.5rem; margin-bottom: 0.25rem;">🏆</div>
+    <div class="stat-num">{{ graded|length }}</div>
+    <div class="stat-label">оценок</div>
+  </div>
+  {% else %}
+  <div class="stat-card" style="cursor: pointer;" onclick="window.location='{{ url_for('learn.homework_list') }}'">
+    <div class="stat-icon" style="font-size: 1.5rem; margin-bottom: 0.25rem;">📋</div>
+    <div class="stat-num">{{ unchecked|length }}</div>
+    <div class="stat-label">ждут проверки</div>
+  </div>
+  {% endif %}
+</div>
+<div class="quick-actions" style="margin: 2rem 0;">
+  <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text);">Быстрые действия</h3>
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <a href="{{ url_for('learn.theory_list') }}" class="btn-secondary" style="display: flex; align-items: center; gap: 0.5rem;">
+      📖 Открыть теорию
+    </a>
+    <a href="{{ url_for('learn.homework_list') }}" class="btn-secondary" style="display: flex; align-items: center; gap: 0.5rem;">
+      📄 Домашние задания
+    </a>
+    <a href="{{ url_for('dashboard.tests_page') }}" class="btn-secondary" style="display: flex; align-items: center; gap: 0.5rem;">
+      ✅ Тесты
+    </a>
+    {% if current_user.role == 'teacher' %}
+    <a href="{{ url_for('learn.theory_new') }}" class="btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
+      + Создать лекцию
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="dash-grid">
+<div class="form-card">
+    {% if current_user.role == 'student' %}
+      <div class="section-title">📋 Что нужно сделать</div>
+      {% if waiting %}
+        {% for item in waiting[:5] %}
+        <a class="row-link" href="{{ url_for('learn.homework_open', homework_id=item.id) }}">
+          {% if item.topic %}
+          <span class="hw-topic">Тема: {{ item.topic }}</span>
+          {% endif %}
+          <b>{{ item.title }}</b>
+          <span style="font-size: 0.8rem; color: var(--text3);">{{ item.grade }} класс</span>
+        </a>
+        {% endfor %}
+        {% if waiting|length > 5 %}
+        <a href="{{ url_for('learn.homework_list') }}" class="back-link" style="margin-top: 0.75rem; display: block;">
+          Ещё {{ waiting|length - 5 }} заданий →
+        </a>
+        {% endif %}
+      {% else %}
+        <div style="text-align: center; padding: 1rem 0;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎉</div>
+          <p class="page-subtitle">Все задания сданы!</p>
+        </div>
+      {% endif %}
+      
+      {% if last %}
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <div class="section-title" style="font-size: 0.95rem;">📊 Последний тест</div>
+        <p style="margin: 0;">
+          <b>{{ last.test.title }}</b><br>
+          <span style="color: var(--accent); font-weight: 700;">{{ last.score }} из {{ last.max_score }}</span>
+          <span style="color: var(--text3);"> баллов</span>
+        </p>
+      </div>
+      {% endif %}
+      
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <span style="color: var(--text2);">Самопроверок пройдено: </span>
+        <b style="color: var(--accent);">{{ done_checks }}</b>
+      </div>
+      
+    {% else %}
+<div class="section-title">📋 Ждут проверки</div>
+      {% if unchecked %}
+        {% for ans in unchecked[:5] %}
+        <a class="row-link" href="{{ url_for('learn.homework_open', homework_id=ans.homework_id) }}">
+          <span class="hw-topic">{{ ans.user.full_name }}, {{ ans.user.grade }} класс</span>
+          <b>{{ ans.homework.title }}</b>
+          {% if ans.homework.topic %}
+          <span style="font-size: 0.8rem; color: var(--text3);">Тема: {{ ans.homework.topic }}</span>
+          {% endif %}
+        </a>
+        {% endfor %}
+        {% if unchecked|length > 5 %}
+        <a href="{{ url_for('learn.homework_list') }}" class="back-link" style="margin-top: 0.75rem; display: block;">
+          Ещё {{ unchecked|length - 5 }} ответов →
+        </a>
+        {% endif %}
+      {% else %}
+        <div style="text-align: center; padding: 1rem 0;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">✅</div>
+          <p class="page-subtitle">Все работы проверены!</p>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <!-- Правая колонка - Темы -->
+  <div class="form-card">
+    <div class="section-title">📚 Лекции по темам</div>
+    {% if topics %}
+      {% for topic in topics[:6] %}
+      <a class="row-link" href="{{ url_for('learn.theory_open', topic_id=topic.id) }}">
+        <span class="hw-topic">{{ topic.grade }} класс</span>
+        <b>{{ topic.title }}</b>
+        <span style="font-size: 0.8rem; color: var(--text3);">{{ topic.pages|length }} стр.</span>
+      </a>
+      {% endfor %}
+      {% if topics|length > 6 %}
+      <a href="{{ url_for('learn.theory_list') }}" class="back-link" style="margin-top: 0.75rem; display: block;">
+        Все {{ topics|length }} тем →
+      </a>
+      {% else %}
+      <a href="{{ url_for('learn.theory_list') }}" class="back-link" style="margin-top: 0.75rem; display: block;">
+        Открыть все темы →
+      </a>
+      {% endif %}
+    {% else %}
+    <div style="text-align: center; padding: 1rem 0;">
+      <p class="page-subtitle">Лекции скоро появятся</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% if current_user.role == 'student' and graded %}
+<div class="form-card" style="margin-top: 1.5rem;">
+  <div class="section-title">🏆 Последние оценки</div>
+  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    {% for ans in graded[:6] %}
+    <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; min-width: 150px;">
+      <div style="font-size: 0.8rem; color: var(--text2); margin-bottom: 0.25rem;">{{ ans.homework.title }}</div>
+      <div style="font-size: 1.25rem; font-weight: 800; color: var(--accent);">{{ ans.mark }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,141 @@
+﻿{% extends "base.html" %}
+{% block title %}Редактировать вопрос &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.test_edit', test_id=test.id) }}" class="back-link">&#8592; Назад к тесту</a>
+    <h1 class="page-title">Редактировать вопрос</h1>
+    <div class="page-subtitle">{{ test.title }}</div>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="post" action="{{ url_for('dashboard.question_edit_post', q_id=question.id) }}"
+        enctype="multipart/form-data">
+
+    <div class="form-row">
+      <div class="form-group" style="flex:3">
+        <label class="form-label">Текст вопроса *</label>
+        <input class="form-input" type="text" name="q_text" value="{{ question.text }}" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Баллы</label>
+        <input class="form-input" type="number" name="q_points" value="{{ question.points }}" min="1" max="10" />
+      </div>
+    </div>
+
+    <div class="section-title" style="margin:1.25rem 0 0.75rem">Варианты ответов</div>
+    <div class="answers-editor">
+      {% for a in question.answers %}
+      <div class="answer-editor-row">
+        <input type="radio" name="a_correct" value="{{ a.id }}" id="ac_{{ a.id }}"
+               {% if a.is_correct %}checked{% endif %} />
+        <label for="ac_{{ a.id }}" class="answer-radio-label" title="Правильный ответ"></label>
+        <input class="form-input" type="text" name="a_text_{{ a.id }}" value="{{ a.text }}" />
+      </div>
+      {% endfor %}
+      <div class="form-hint">Отметьте кружок рядом с правильным ответом</div>
+    </div>
+
+    <div class="form-divider"></div>
+
+    <div class="form-group">
+      <label class="form-label">Изображение к вопросу</label>
+      {% if question.question_image %}
+      <div class="current-image-wrap">
+        <img src="{{ url_for('static', filename='uploads/' + question.question_image) }}"
+             alt="Изображение к вопросу" class="solution-img" style="max-height:200px" />
+        <label class="remove-image-label">
+          <input type="checkbox" name="remove_question_image" value="1" />
+          <span>Удалить текущее изображение</span>
+        </label>
+      </div>
+      <div class="form-hint" style="margin-bottom:0.5rem">Загрузите новый файл чтобы заменить</div>
+      {% endif %}
+      <div class="file-upload-area" id="qImgArea">
+        <input type="file" name="q_question_image" id="q_question_image"
+               accept=".jpg,.jpeg,.png,.gif,.webp,.svg" class="file-input" />
+        <label for="q_question_image" class="file-upload-label">
+          <span class="file-upload-icon">&#128444;</span>
+          <span class="file-upload-text">{% if question.question_image %}Заменить изображение{% else %}Прикрепить изображение к вопросу{% endif %}</span>
+          <span class="file-upload-hint">JPG, PNG, GIF, SVG</span>
+        </label>
+        <div class="file-preview" id="qImgPreview" style="display:none">
+          <img id="qImgPreviewImg" src="" alt="Предпросмотр" />
+          <button type="button" class="file-remove" id="qImgRemove">&#10005; Отменить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Решение / объяснение</label>
+      <textarea class="form-input" name="q_solution" rows="3"
+                placeholder="Подробное объяснение правильного ответа">{{ question.solution or '' }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Изображение к решению</label>
+      {% if question.solution_image %}
+      <div class="current-image-wrap">
+        <img src="{{ url_for('static', filename='uploads/' + question.solution_image) }}"
+             alt="Текущее изображение" class="solution-img" style="max-height:200px" />
+        <label class="remove-image-label">
+          <input type="checkbox" name="remove_image" value="1" id="removeImage" />
+          <span>Удалить текущее изображение</span>
+        </label>
+      </div>
+      <div class="form-hint" style="margin-bottom:0.5rem">Загрузите новый файл чтобы заменить изображение</div>
+      {% endif %}
+      <div class="file-upload-area" id="fileUploadArea">
+        <input type="file" name="q_solution_image" id="q_solution_image"
+               accept=".jpg,.jpeg,.png,.gif,.webp,.svg" class="file-input" />
+        <label for="q_solution_image" class="file-upload-label">
+          <span class="file-upload-icon">&#128247;</span>
+          <span class="file-upload-text">{% if question.solution_image %}Заменить изображение{% else %}Прикрепить изображение{% endif %}</span>
+          <span class="file-upload-hint">JPG, PNG, GIF, SVG</span>
+        </label>
+        <div class="file-preview" id="filePreview" style="display:none">
+          <img id="previewImg" src="" alt="Предпросмотр" />
+          <button type="button" class="file-remove" id="fileRemove">&#10005; Отменить</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:0.75rem; margin-top:1.5rem">
+      <button class="btn-primary" type="submit">Сохранить изменения</button>
+      <a href="{{ url_for('dashboard.test_edit', test_id=test.id) }}" class="btn-ghost">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function initFileUpload(inputId, previewId, previewImgId, removeBtnId) {
+  var input = document.getElementById(inputId);
+  var preview = document.getElementById(previewId);
+  var previewImg = document.getElementById(previewImgId);
+  var removeBtn = document.getElementById(removeBtnId);
+  if (!input) return;
+  var uploadLabel = input.parentElement.querySelector('.file-upload-label');
+  input.addEventListener('change', function() {
+    var file = this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      previewImg.src = e.target.result;
+      preview.style.display = 'flex';
+      uploadLabel.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  });
+  removeBtn.addEventListener('click', function() {
+    input.value = '';
+    preview.style.display = 'none';
+    uploadLabel.style.display = 'flex';
+  });
+}
+initFileUpload('q_question_image', 'qImgPreview', 'qImgPreviewImg', 'qImgRemove');
+initFileUpload('q_solution_image', 'filePreview', 'previewImg', 'fileRemove');
+</script>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Root Two — математика 5–9 класс{% endblock %}
+
+{% block content %}
+<section class="hero-full">
+  <div class="hero-content">
+    <div class="hero-badge-large">Платформа для обучения математике</div>
+    <h1 class="hero-main-title">Root Two</h1>
+    <p class="hero-main-desc">Интерактивные лекции, домашние задания с файлами и тесты для учеников 5–9 классов</p>
+    <div class="hero-buttons">
+      <a class="btn-hero-large" href="{{ url_for('auth.login') }}">
+        <span class="btn-icon">🚀</span> Начать обучение
+      </a>
+    </div>
+  </div>
+  <div class="hero-illustration">
+    <div class="math-symbols">
+      <span class="symbol s1">∫</span>
+      <span class="symbol s2">∑</span>
+      <span class="symbol s3">√</span>
+      <span class="symbol s4">π</span>
+      <span class="symbol s5">∞</span>
+      <span class="symbol s6">Δ</span>
+    </div>
+  </div>
+</section>
+<section class="stats-section">
+  <div class="stat-block">
+    <div class="stat-icon">📚</div>
+    <div class="stat-value">{{ topics }}</div>
+    <div class="stat-text">лекций по темам</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-icon">📝</div>
+    <div class="stat-value">{{ homework }}</div>
+    <div class="stat-text">домашних заданий</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value">{{ tests }}</div>
+    <div class="stat-text">тестов</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-icon">🎓</div>
+    <div class="stat-value">5</div>
+    <div class="stat-text">классов</div>
+  </div>
+</section>
+<section class="features-main">
+  <h2 class="section-heading">Что вас ждёт</h2>
+  
+  <div class="features-cards">
+    <div class="feature-main-card">
+      <div class="feature-header">
+        <span class="feature-emoji">📖</span>
+        <h3>Теория</h3>
+      </div>
+      <p>Подробные лекции на несколько страниц. Каждая тема разбирается от простого к сложному с примерами и объяснениями типичных ошибок.</p>
+      <ul class="feature-list">
+        <li>Пошаговое изложение материала</li>
+        <li>Переключение между страницами</li>
+        <li>Примеры и разбор ошибок</li>
+        <li>Тест «Проверь себя» в конце</li>
+      </ul>
+    </div>
+    
+    <div class="feature-main-card">
+      <div class="feature-header">
+        <span class="feature-emoji">📄</span>
+        <h3>Домашние задания</h3>
+      </div>
+      <p>Задания в формате Word. Учитель прикрепляет файл с условием, ученик загружает ответ. Удобно для графиков и формул.</p>
+      <ul class="feature-list">
+        <li>Файлы заданий от учителя</li>
+        <li>Загрузка ответов в Word</li>
+        <li>Оценка и комментарий</li>
+        <li>Тема задания видна сразу</li>
+      </ul>
+    </div>
+    
+    <div class="feature-main-card">
+      <div class="feature-header">
+        <span class="feature-emoji">📋</span>
+        <h3>Тесты</h3>
+      </div>
+      <p>Проверочные работы с баллами и попытками. Вопросы с выбором ответа, ограничение по времени, разбор решений.</p>
+      <ul class="feature-list">
+        <li>Автоматическая проверка</li>
+        <li>Ограничение попыток</li>
+        <li>Таймер на тест</li>
+        <li>Разбор решений</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="how-it-works">
+  <h2 class="section-heading">Как устроено обучение</h2>
+  
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-number">1</div>
+      <div class="step-content">
+        <h4>Вход в систему</h4>
+        <p>Ученик входит под своим логином и видит задания только для своего класса</p>
+      </div>
+    </div>
+    
+    <div class="step-card">
+      <div class="step-number">2</div>
+      <div class="step-content">
+        <h4>Изучение теории</h4>
+        <p>Лекция на несколько страниц. Внизу переключатель. В конце — проверочный тест</p>
+      </div>
+    </div>
+    
+    <div class="step-card">
+      <div class="step-number">3</div>
+      <div class="step-content">
+        <h4>Домашнее задание</h4>
+        <p>Скачиваешь файл с заданием, решаешь, загружаешь ответ в Word</p>
+      </div>
+    </div>
+    
+    <div class="step-card">
+      <div class="step-number">4</div>
+      <div class="step-content">
+        <h4>Проверка и оценка</h4>
+        <p>Учитель проверяет файл, ставит оценку и пишет комментарий</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="grades-section">
+  <h2 class="section-heading">Для каждого класса — своё</h2>
+  <p class="section-desc">Программа соответствует школьному курсу. После входа ученик видит только свой класс.</p>
+  
+  <div class="grades-grid">
+    <div class="grade-card">
+      <div class="grade-num">5</div>
+      <div class="grade-topics">Порядок действий, дроби, проценты, периметр и площадь</div>
+    </div>
+    <div class="grade-card">
+      <div class="grade-num">6</div>
+      <div class="grade-topics">Отношения, пропорции, рациональные числа, уравнения</div>
+    </div>
+    <div class="grade-card">
+      <div class="grade-num">7</div>
+      <div class="grade-topics">Многочлены, формулы сокращённого умножения, функции</div>
+    </div>
+    <div class="grade-card">
+      <div class="grade-num">8</div>
+      <div class="grade-topics">Квадратные уравнения, неравенства, степени, корни</div>
+    </div>
+    <div class="grade-card">
+      <div class="grade-num">9</div>
+      <div class="grade-topics">Системы уравнений, прогрессии, элементы статистики</div>
+    </div>
+  </div>
+</section>
+<section class="teachers-section">
+  <div class="teacher-card">
+    <div class="teacher-icon">👨‍🏫</div>
+    <div class="teacher-content">
+      <h3>Для учителей</h3>
+      <p>Создавайте лекции, прикрепляйте домашние задания файлами, проверяйте работы и ставьте оценки. Все классы под рукой.</p>
+      <ul>
+        <li>Создание и редактирование лекций</li>
+        <li>Загрузка файлов заданий в Word</li>
+        <li>Проверка ответов учеников</li>
+        <li>Создание тестов с вопросами</li>
+      </ul>
+    </div>
+  </div>
+  
+  <div class="student-card">
+    <div class="student-icon">👨‍🎓</div>
+    <div class="student-content">
+      <h3>Для учеников</h3>
+      <p>Читай теорию, скачивай задания, загружай решения и смотри оценки. Всё для твоего класса.</p>
+      <ul>
+        <li>Лекции с переключением страниц</li>
+        <li>Загрузка ответов в Word</li>
+        <li>Прохождение тестов</li>
+        <li>Просмотр оценок</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="cta-section">
+  <h2>Готов начать?</h2>
+  <p>Войди в систему и открой доступ ко всем материалам для твоего класса</p>
+  <a class="btn-cta" href="{{ url_for('auth.login') }}">Войти в кабинет</a>
+</section>
+{% endblock %}

@@ -1,0 +1,264 @@
+﻿{% extends "base.html" %}
+{% block title %}Результат &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header no-print">
+  <div>
+    <a href="{{ url_for('dashboard.tests_page') }}" class="back-link">&#8592; Назад</a>
+    <h1 class="page-title">Результат теста</h1>
+    <div class="page-subtitle">{{ result.test.title }}</div>
+  </div>
+</div>
+
+{% set pct = (result.score / result.max_score * 100) | int if result.max_score > 0 else 0 %}
+
+{# Сертификат (как на учебных платформах): печать только блока сертификата #}
+<div class="certificate-wrap">
+  <canvas id="certificateFireworks" class="certificate-fireworks no-print" aria-hidden="true"></canvas>
+  <div class="certificate-sheet" id="certificatePrint">
+    <div class="certificate-ribbon certificate-ribbon--tl" aria-hidden="true"></div>
+    <div class="certificate-ribbon certificate-ribbon--br" aria-hidden="true"></div>
+    <div class="certificate-seal" aria-hidden="true">&#127942;</div>
+    <p class="certificate-label">Свидетельство о прохождении теста</p>
+    <h2 class="certificate-title">Root Two</h2>
+    <p class="certificate-name">{{ result.user.full_name }}</p>
+    <p class="certificate-course">успешно завершил(а) тест<br><strong>{{ result.test.title }}</strong></p>
+    {% if result.test.subject %}
+    <p class="certificate-subject">{{ result.test.subject }}</p>
+    {% endif %}
+    <div class="certificate-stats">
+      <div class="certificate-stat">
+        <span class="certificate-stat-value">{{ correct_count }} / {{ total_count }}</span>
+        <span class="certificate-stat-label">верных ответов</span>
+      </div>
+      <div class="certificate-stat">
+        <span class="certificate-stat-value">{{ pct }}%</span>
+        <span class="certificate-stat-label">результат</span>
+      </div>
+      <div class="certificate-stat">
+        <span class="certificate-stat-value">{{ result.score }} / {{ result.max_score }}</span>
+        <span class="certificate-stat-label">баллы</span>
+      </div>
+    </div>
+    <p class="certificate-date">{{ result.finished_at.strftime('%d.%m.%Y') }}</p>
+    <p class="certificate-footer">Справка сформирована в Root Two по итогам попытки</p>
+  </div>
+  <div class="certificate-actions no-print">
+    <button type="button" class="btn-primary" onclick="window.print()">Распечатать свидетельство</button>
+    <button type="button" class="btn-secondary" id="btnDownloadCertificate">Скачать сертификат</button>
+  </div>
+</div>
+
+<div class="result-summary no-print">
+  <div class="result-score-circle {% if pct >= 80 %}score-high{% elif pct >= 50 %}score-mid{% else %}score-low{% endif %}">
+    <span class="score-num">{{ correct_count }}</span>
+    <span class="score-max">из {{ total_count }}</span>
+  </div>
+  <div class="result-info">
+    <div class="result-pct">{{ pct }}%</div>
+    <div class="result-label">
+      {% if pct >= 80 %}Отличный результат!
+      {% elif pct >= 50 %}Хороший результат
+      {% else %}Есть над чем поработать
+      {% endif %}
+    </div>
+    <div class="result-meta">{{ result.finished_at.strftime('%d.%m.%Y %H:%M') }}</div>
+    {% if result.test.max_attempts %}
+    <div class="result-meta" style="margin-top:4px">
+      Попытка {{ attempts }} из {{ result.test.max_attempts }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="section-title no-print">Результаты по заданиям</div>
+
+{% for q in result.test.questions %}
+  {% set chosen_id = answers_map.get(q.id | string) %}
+  {% set chosen_id_int = chosen_id | int if chosen_id else 0 %}
+  {% set correct_ans = q.answers | selectattr('is_correct') | first %}
+  {% set is_correct = chosen_id_int and correct_ans and chosen_id_int == correct_ans.id %}
+
+  <div class="review-card {% if is_correct %}review-correct{% else %}review-wrong{% endif %} no-print">
+    <div class="review-header">
+      <span class="review-icon">{% if is_correct %}&#10003;{% else %}&#10007;{% endif %}</span>
+      <span class="review-question">{{ loop.index }}. {{ q.text }}</span>
+      <span class="review-points">{{ q.points }} б.</span>
+    </div>
+    {% if q.question_image %}
+    <img src="{{ url_for('static', filename='uploads/' + q.question_image) }}"
+         alt="Изображение к вопросу" class="solution-img" style="margin:0.5rem 0 0.75rem 1.75rem; max-height:250px" />
+    {% endif %}
+
+    <div class="review-answers">
+      {% for a in q.answers %}
+      <div class="review-answer
+        {% if a.is_correct %} review-answer-correct{% endif %}
+        {% if a.id == chosen_id_int and not a.is_correct %} review-answer-wrong{% endif %}">
+        {% if a.is_correct %}&#10003;
+        {% elif a.id == chosen_id_int %}&#10007;
+        {% else %}&bull;
+        {% endif %}
+        {{ a.text }}
+        {% if a.id == chosen_id_int %}<span class="review-tag">Ваш ответ</span>{% endif %}
+        {% if a.is_correct %}<span class="review-tag correct-tag">Правильно</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endfor %}
+
+{% if result.test.max_attempts is none or attempts < result.test.max_attempts %}
+  {% if current_user.role == 'student' %}
+  <div class="no-print" style="margin-top:1.5rem">
+    <a href="{{ url_for('dashboard.test_take', test_id=result.test_id) }}" class="btn-secondary">
+      Пройти ещё раз
+    </a>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
+<script>
+(function () {
+  var btn = document.getElementById('btnDownloadCertificate');
+  var el = document.getElementById('certificatePrint');
+  if (!btn || !el) return;
+  btn.addEventListener('click', function () {
+    if (typeof html2canvas === 'undefined') {
+      alert('Не удалось загрузить модуль для сохранения. Проверьте подключение к сети.');
+      return;
+    }
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Подождите…';
+    html2canvas(el, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: null,
+      logging: false
+    }).then(function (canvas) {
+      var a = document.createElement('a');
+      a.download = 'root-two-svidetelstvo-{{ result.id }}.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }).catch(function () {
+      alert('Не удалось сохранить изображение. Попробуйте «Распечатать» и сохранить как PDF.');
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = label;
+    });
+  });
+})();
+
+(function () {
+  var canvas = document.getElementById('certificateFireworks');
+  if (!canvas) return;
+
+  /* dpr не выше 1.25 — меньше пикселей, меньше лагов на слабых ПК */
+  var dpr = Math.min(1.25, Math.max(1, window.devicePixelRatio || 1));
+  var ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+  var particles = [];
+  var running = true;
+  var MAX_PARTICLES = 160;
+  var palette = ['#fff200', '#ff2d6a', '#00ff88', '#00d4ff', '#ff6b00', '#b967ff', '#ff3366', '#7fff00'];
+
+  var wrap = canvas.parentElement;
+
+  function resizeCanvas() {
+    var w = canvas.clientWidth || window.innerWidth || 1200;
+    var h = canvas.clientHeight || 520;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnBurst() {
+    if (particles.length >= MAX_PARTICLES) return;
+    var w = canvas.width / dpr;
+    var h = canvas.height / dpr;
+    var cx = Math.random() * w;
+    var cy = Math.random() * (h * 0.7);
+    var count = 16 + Math.floor(Math.random() * 10);
+    var room = MAX_PARTICLES - particles.length;
+    if (count > room) count = room;
+    for (var i = 0; i < count; i++) {
+      var angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+      var speed = 6.5 + Math.random() * 5.5;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 48 + Math.random() * 18,
+        maxLife: 66,
+        color: palette[(Math.random() * palette.length) | 0],
+        size: 3.2 + Math.random() * 3.4
+      });
+    }
+  }
+
+  function updateAndDraw() {
+    if (!running) return;
+    var w = canvas.width / dpr;
+    var h = canvas.height / dpr;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+
+    var i = particles.length;
+    while (i--) {
+      var p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.045;
+      p.vx *= 0.993;
+      p.life -= 1.2;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      var alpha = Math.min(1, p.life / p.maxLife);
+      var glowR = p.size * 2.1;
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, glowR, 0, 6.28318);
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, alpha * 1.15);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 0.45, 0, 6.28318);
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, 6.28318);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(updateAndDraw);
+  }
+
+  resizeCanvas();
+  updateAndDraw();
+
+  var burstTimer = setInterval(spawnBurst, 200);
+  spawnBurst();
+  spawnBurst();
+  setTimeout(function () {
+    clearInterval(burstTimer);
+    canvas.classList.add('is-fading-out');
+    setTimeout(function () {
+      running = false;
+      particles.length = 0;
+      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+      canvas.style.display = 'none';
+    }, 1800);
+  }, 9000);
+
+  window.addEventListener('resize', resizeCanvas);
+})();
+</script>
+{% endblock %}

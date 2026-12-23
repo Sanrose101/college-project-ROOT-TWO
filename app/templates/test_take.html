@@ -1,0 +1,67 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ test.title }} &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.tests_page') }}" class="back-link">&#8592; Назад</a>
+    <h1 class="page-title">{{ test.title }}</h1>
+    {% if test.subject %}<div class="page-subtitle">{{ test.subject }}</div>{% endif %}
+  </div>
+  {% if test.time_limit %}
+  <div class="timer-box" id="timerBox">
+    <span class="timer-icon">&#9201;</span>
+    <span id="timerDisplay">{{ test.time_limit }}:00</span>
+  </div>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ url_for('dashboard.test_submit', test_id=test.id) }}" id="testForm">
+  {% for q in test.questions %}
+  <div class="question-card" id="qcard_{{ q.id }}">
+    <div class="question-card-header">
+      <span class="question-num">{{ loop.index }}</span>
+      <span class="question-card-text">{{ q.text }}</span>
+      <span class="question-points-badge">{{ q.points }} б.</span>
+    </div>
+    {% if q.question_image %}
+    <img src="{{ url_for('static', filename='uploads/' + q.question_image) }}"
+         alt="Изображение к вопросу" class="solution-img" style="margin-bottom:1rem" />
+    {% endif %}
+    <div class="options-list">
+      {% for a in q.answers %}
+      <label class="option-label">
+        <input type="radio" name="q_{{ q.id }}" value="{{ a.id }}" class="option-radio" />
+        <span class="option-text">{{ a.text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="submit-bar">
+    <button type="submit" class="btn-primary btn-lg">Завершить тест</button>
+    <span class="submit-hint">Убедитесь, что ответили на все вопросы</span>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{% if test.time_limit %}
+<script>
+(function() {
+  var total = {{ test.time_limit }} * 60;
+  var display = document.getElementById('timerDisplay');
+  var box = document.getElementById('timerBox');
+  var form = document.getElementById('testForm');
+  var interval = setInterval(function() {
+    total--;
+    if (total <= 0) { clearInterval(interval); form.submit(); return; }
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    display.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    if (total <= 60) box.classList.add('timer-warning');
+  }, 1000);
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Вход &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-title">Вход</h1>
+    <form method="post" action="{{ url_for('auth.login_post') }}">
+      <div class="form-group">
+        <label class="form-label">Логин (email)</label>
+        <input class="form-input" type="text" name="username" placeholder="name@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input class="form-input" type="password" name="password" required />
+      </div>
+      <button class="btn-primary w-full" type="submit">Войти</button>
+    </form>
+    <div class="auth-link-wrap">
+      <a href="#" class="auth-link" onclick="document.getElementById('registerModal').style.display='flex'; return false;">
+        Ещё нет аккаунта
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="registerModal" class="sol-modal-overlay" style="display:none"
+     onclick="if(event.target===this) this.style.display='none'">
+  <div class="sol-modal" style="max-width:480px">
+    <div class="modal-header-custom" style="margin:-2rem -2rem 1.25rem; padding:1.25rem 1.5rem; border-bottom:1px solid var(--border);">
+      <h5 class="modal-title-custom">Регистрация</h5>
+      <button type="button" class="modal-close" onclick="document.getElementById('registerModal').style.display='none'">&times;</button>
+    </div>
+    <form method="post" action="{{ url_for('auth.register_post') }}">
+      <div class="form-group">
+        <label class="form-label">Почта</label>
+        <input class="form-input" type="email" name="email" placeholder="name@example.com" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Имя</label>
+          <input class="form-input" type="text" name="first_name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Фамилия</label>
+          <input class="form-input" type="text" name="last_name" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Отчество <span style="color:var(--text3)">(можно не писать)</span></label>
+        <input class="form-input" type="text" name="middle_name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Кто ты</label>
+        <div class="role-toggle">
+          <input type="radio" id="roleStudent" name="role" value="student" checked onchange="document.getElementById('gradeBox').style.display='block'" />
+          <label for="roleStudent" class="role-btn">Ученик</label>
+          <input type="radio" id="roleTeacher" name="role" value="teacher" onchange="document.getElementById('gradeBox').style.display='none'" />
+          <label for="roleTeacher" class="role-btn">Учитель</label>
+        </div>
+      </div>
+      <div class="form-group" id="gradeBox">
+        <label class="form-label">Класс</label>
+        <select class="form-input" name="grade">
+          <option value="5">5 класс</option>
+          <option value="6">6 класс</option>
+          <option value="7">7 класс</option>
+          <option value="8">8 класс</option>
+          <option value="9">9 класс</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input class="form-input" type="password" name="password" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль ещё раз</label>
+        <input class="form-input" type="password" name="password2" required />
+      </div>
+      <button class="btn-primary w-full" type="submit" style="margin-top:0.5rem">Зарегистрироваться</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

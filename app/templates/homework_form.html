@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Редактирование задания{% else %}Новое задание{% endif %} — Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('learn.homework_list') }}" class="back-link">← Домашние задания</a>
+    <h1 class="page-title">{% if item %}Редактирование задания{% else %}Создание задания{% endif %}</h1>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="post" enctype="multipart/form-data" action="{% if item %}{{ url_for('learn.homework_edit_post', homework_id=item.id) }}{% else %}{{ url_for('learn.homework_new_post') }}{% endif %}">
+    
+    <div class="form-row">
+      <div class="form-group" style="flex: 2;">
+        <label class="form-label">Тема задания</label>
+        <input class="form-input" type="text" name="topic" value="{{ item.topic if item and item.topic else '' }}" placeholder="Например: Проценты, Дроби, Уравнения..." />
+        <div class="form-hint">Ученик видит тему над названием задания — так он понимает, по какой теме работа</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Класс</label>
+        <select class="form-input" name="grade" required>
+          {% for g in grades %}
+          <option value="{{ g }}" {% if item and item.grade == g %}selected{% endif %}>{{ g }} класс</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Название задания</label>
+      <input class="form-input" type="text" name="title" value="{{ item.title if item else '' }}" placeholder="Например: Контрольная работа №1, Домашняя работа по теме..." required />
+      <div class="form-hint">Понятное название, которое увидит ученик</div>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Условие задания</label>
+      <textarea class="form-input" name="task_text" rows="8" placeholder="Подробное условие задания. Если условие в файле — кратко опишите, что нужно сделать..." required>{{ item.task_text if item else '' }}</textarea>
+    </div>
+    
+    <div class="form-group">
+      <label class="form-label">Файл с заданием (Word)</label>
+      {% if item and item.file_name %}
+      <div class="hw-file-block" style="margin-bottom: 1rem;">
+        <span class="hw-file-icon">📄</span>
+        <div class="hw-file-info">
+          <div class="hw-file-name">{{ item.file_name }}</div>
+          <div class="hw-file-hint">Прикреплённый файл с заданием</div>
+        </div>
+        <a class="btn-download-file" href="{{ url_for('learn.download_file', name=item.file_stored) }}">
+          ⬇ Скачать
+        </a>
+      </div>
+      <div class="form-hint" style="margin-bottom: 0.5rem;">Загрузите новый файл, чтобы заменить текущий:</div>
+      {% endif %}
+      
+      <label class="upload-area" style="display: block;">
+        <input type="file" name="task_file" accept=".doc,.docx" class="upload-input" id="taskFile" onchange="handleFileSelect(this)">
+        <div class="upload-icon">📤</div>
+        <div class="upload-text" id="uploadText">{% if item and item.file_name %}Заменить файл{% else %}Нажмите для выбора файла{% endif %}</div>
+        <div class="upload-hint">Форматы: .doc, .docx (Microsoft Word)</div>
+      </label>
+      <div class="form-hint" style="margin-top: 0.5rem;">Ученик сможет скачать файл с полным условием</div>
+    </div>
+    
+    <hr class="form-divider">
+    
+    <div style="display: flex; gap: 1rem;">
+      <button class="btn-primary btn-lg" type="submit">
+        💾 Сохранить задание
+      </button>
+      <a href="{{ url_for('learn.homework_list') }}" class="btn-secondary">Отмена</a>
+    </div>
+  </form>
+</div>
+
+<script>
+function handleFileSelect(input) {
+  const uploadText = document.getElementById('uploadText');
+  const uploadArea = input.parentElement;
+  
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    uploadText.textContent = '📄 ' + file.name;
+    uploadArea.style.borderColor = 'var(--green)';
+    uploadArea.style.background = 'var(--green-light)';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+﻿{% extends "base.html" %}
+{% block title %}Результаты: {{ test.title }} &mdash; Root Two{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('dashboard.tests_page') }}" class="back-link">&#8592; Назад</a>
+    <h1 class="page-title">Результаты: {{ test.title }}</h1>
+  </div>
+</div>
+
+{% if results %}
+<div class="results-table-wrap">
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Ученик</th>
+        <th>Баллы</th>
+        <th>Процент</th>
+        <th>Дата</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      {% set pct = (r.score / r.max_score * 100) | int if r.max_score > 0 else 0 %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ r.user.full_name }}</td>
+        <td><strong>{{ r.score }} / {{ r.max_score }}</strong></td>
+        <td>
+          <span class="pct-badge {% if pct >= 80 %}pct-high{% elif pct >= 50 %}pct-mid{% else %}pct-low{% endif %}">
+            {{ pct }}%
+          </span>
+        </td>
+        <td>{{ r.finished_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td><a href="{{ url_for('dashboard.result_view', result_id=r.id) }}" class="btn-secondary btn-sm">Разбор</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">&#128202;</div>
+  <div class="empty-title">Результатов пока нет</div>
+  <div class="empty-desc">Ни один ученик ещё не прошёл этот тест.</div>
+</div>
+{% endif %}
+{% endblock %}
